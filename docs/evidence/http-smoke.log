@@ -1,0 +1,31 @@
+# real HTTP smoke test
+# started_at: 2026-12-07T02:41:36.902679+00:00
+# transport: real TCP + uvicorn + httpx
+
+=== healthz ===
+request: GET /healthz
+status_code: 200
+body: {"status":"ok"}
+
+=== precheck ===
+request: GET /api/mini/me/deactivation/precheck
+status_code: 200
+body: {"blockers":[],"warnings":["报名记录将匿名化保留，用于活动统计","航海日志与点赞将被删除","订阅消息将停止发送"],"can_submit":true,"cooling_off_days":15}
+
+=== status_empty ===
+request: GET /api/mini/me/deactivation
+status_code: 200
+body: {"has_request":false,"request_id":null,"status":null,"reason":null,"submitted_at":null,"cooling_off_until":null,"processed_at":null,"reject_reason":null,"deactivation_pending":false}
+
+=== submit_wrong_confirm_text ===
+request: POST /api/mini/me/deactivation
+status_code: 422
+body: {"code":"invalid_request","message":"确认文本不正确，必须输入「确认注销」","field":"confirm_text"}
+
+=== submit_unknown_code ===
+request: POST /api/mini/me/deactivation
+status_code: 422
+body: {"code":"invalid_request","message":"wx.login code 无效或已过期","field":"code"}
+
+=== summary ===
+steps: 5

@@ -1,0 +1,198 @@
+{
+  "captured_at": "2026-12-07T02:41:35.150316+00:00",
+  "clock_started_at": "2026-03-01T08:00:00+00:00",
+  "clock_advanced_days": 15,
+  "member": "m-1001",
+  "clean_member": "m-clean",
+  "cron_member": "m-cron",
+  "cron_processed": [
+    {
+      "request_id": "ae7b7e69-6295-49e8-bbeb-88759c44f661",
+      "member_id": "m-cron",
+      "cooling_off_until": "2026-03-16T16:00:00+08:00"
+    }
+  ],
+  "events": [
+    {
+      "name": "deactivation.submitted",
+      "payload": {
+        "request_id": "acb7020c-306c-4e35-9362-5d1fd9ea09b6",
+        "member_id": "m-clean",
+        "reason": "NO_LONGER_NEEDED",
+        "cooling_off_until": "2026-03-16T08:00:00+00:00"
+      }
+    },
+    {
+      "name": "deactivation.submitted",
+      "payload": {
+        "request_id": "ae7b7e69-6295-49e8-bbeb-88759c44f661",
+        "member_id": "m-cron",
+        "reason": "NO_LONGER_NEEDED",
+        "cooling_off_until": "2026-03-16T08:00:00+00:00"
+      }
+    },
+    {
+      "name": "deactivation.ready",
+      "payload": {
+        "request_id": "ae7b7e69-6295-49e8-bbeb-88759c44f661",
+        "member_id": "m-cron",
+        "cooling_off_until": "2026-03-16T16:00:00+08:00"
+      }
+    }
+  ],
+  "captures": [
+    {
+      "step": "precheck_with_active_signups",
+      "method": "GET",
+      "path": "/api/mini/me/deactivation/precheck",
+      "status_code": 200,
+      "body": {
+        "blockers": [
+          "ACTIVE_SIGNUPS"
+        ],
+        "warnings": [
+          "报名记录将匿名化保留，用于活动统计",
+          "航海日志与点赞将被删除",
+          "订阅消息将停止发送"
+        ],
+        "can_submit": false,
+        "cooling_off_days": 15
+      },
+      "forbidden_keys_found": []
+    },
+    {
+      "step": "submit_blocked_by_active_signups",
+      "method": "POST",
+      "path": "/api/mini/me/deactivation",
+      "status_code": 409,
+      "body": {
+        "code": "conflict",
+        "message": "存在未完成事项，暂不能提交注销申请",
+        "blockers": [
+          "ACTIVE_SIGNUPS"
+        ]
+      },
+      "forbidden_keys_found": []
+    },
+    {
+      "step": "submit_wrong_confirm_text",
+      "method": "POST",
+      "path": "/api/mini/me/deactivation",
+      "status_code": 422,
+      "body": {
+        "code": "invalid_request",
+        "message": "确认文本不正确，必须输入「确认注销」",
+        "field": "confirm_text"
+      },
+      "forbidden_keys_found": []
+    },
+    {
+      "step": "submit_openid_mismatch",
+      "method": "POST",
+      "path": "/api/mini/me/deactivation",
+      "status_code": 403,
+      "body": {
+        "code": "identity_mismatch",
+        "message": "微信身份校验失败，请用当前登录的微信账号重新提交",
+        "field": "code"
+      },
+      "forbidden_keys_found": []
+    },
+    {
+      "step": "submit_ok",
+      "method": "POST",
+      "path": "/api/mini/me/deactivation",
+      "status_code": 201,
+      "body": {
+        "request_id": "acb7020c-306c-4e35-9362-5d1fd9ea09b6",
+        "status": "submitted",
+        "reason": "NO_LONGER_NEEDED",
+        "reason_text": "不再需要会员服务",
+        "submitted_at": "2026-03-01T08:00:00Z",
+        "cooling_off_until": "2026-03-16T08:00:00Z"
+      },
+      "forbidden_keys_found": []
+    },
+    {
+      "step": "status_after_submit",
+      "method": "GET",
+      "path": "/api/mini/me/deactivation",
+      "status_code": 200,
+      "body": {
+        "has_request": true,
+        "request_id": "acb7020c-306c-4e35-9362-5d1fd9ea09b6",
+        "status": "submitted",
+        "reason": "NO_LONGER_NEEDED",
+        "submitted_at": "2026-03-01T08:00:00Z",
+        "cooling_off_until": "2026-03-16T08:00:00Z",
+        "processed_at": null,
+        "reject_reason": null,
+        "deactivation_pending": true
+      },
+      "forbidden_keys_found": []
+    },
+    {
+      "step": "withdraw_inside_cooling_period",
+      "method": "POST",
+      "path": "/api/mini/me/deactivation/withdraw",
+      "status_code": 200,
+      "body": {
+        "request_id": "acb7020c-306c-4e35-9362-5d1fd9ea09b6",
+        "status": "withdrawn",
+        "withdrawn_at": "2026-03-01T08:00:00Z"
+      },
+      "forbidden_keys_found": []
+    },
+    {
+      "step": "status_after_withdraw",
+      "method": "GET",
+      "path": "/api/mini/me/deactivation",
+      "status_code": 200,
+      "body": {
+        "has_request": true,
+        "request_id": "acb7020c-306c-4e35-9362-5d1fd9ea09b6",
+        "status": "withdrawn",
+        "reason": "NO_LONGER_NEEDED",
+        "submitted_at": "2026-03-01T08:00:00Z",
+        "cooling_off_until": "2026-03-16T08:00:00Z",
+        "processed_at": null,
+        "reject_reason": null,
+        "deactivation_pending": false
+      },
+      "forbidden_keys_found": []
+    },
+    {
+      "step": "submit_for_cron",
+      "method": "POST",
+      "path": "/api/mini/me/deactivation",
+      "status_code": 201,
+      "body": {
+        "request_id": "ae7b7e69-6295-49e8-bbeb-88759c44f661",
+        "status": "submitted",
+        "reason": "NO_LONGER_NEEDED",
+        "reason_text": "不再需要会员服务",
+        "submitted_at": "2026-03-01T08:00:00Z",
+        "cooling_off_until": "2026-03-16T08:00:00Z"
+      },
+      "forbidden_keys_found": []
+    },
+    {
+      "step": "status_after_cron_scan",
+      "method": "GET",
+      "path": "/api/mini/me/deactivation",
+      "status_code": 200,
+      "body": {
+        "has_request": true,
+        "request_id": "ae7b7e69-6295-49e8-bbeb-88759c44f661",
+        "status": "processing",
+        "reason": "NO_LONGER_NEEDED",
+        "submitted_at": "2026-03-01T08:00:00Z",
+        "cooling_off_until": "2026-03-16T08:00:00Z",
+        "processed_at": "2026-03-16T08:00:00Z",
+        "reject_reason": null,
+        "deactivation_pending": true
+      },
+      "forbidden_keys_found": []
+    }
+  ]
+}
